@@ -16,6 +16,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
 import com.agence.model.Offre;
+import com.agence.model.ReservationResult;
 import com.agence.service.AgenceMetierService;
 
 class AgenceControllerTest {
@@ -104,7 +105,7 @@ class AgenceControllerTest {
     @Test
     void reservationReturnsOkWhenOfferExists() {
         when(service.reserver("Imperator-101"))
-                .thenReturn(true);
+                .thenReturn(ReservationResult.RESERVED);
 
         ResponseEntity<Void> response =
                 controller.reserver("Imperator-101");
@@ -115,9 +116,38 @@ class AgenceControllerTest {
     }
 
     @Test
+    void reservationReturnsConflictWhenOfferIsAlreadyReserved() {
+        when(service.reserver("Imperator-101"))
+                .thenReturn(ReservationResult.ALREADY_RESERVED);
+
+        ResponseEntity<Void> response =
+                controller.reserver("Imperator-101");
+
+        assertEquals(HttpStatus.CONFLICT, response.getStatusCode());
+
+        verify(service).reserver("Imperator-101");
+    }
+
+    @Test
+    void reservationReturnsServiceUnavailableWhenHotelsCannotBeReached() {
+        when(service.reserver("Imperator-101"))
+                .thenReturn(ReservationResult.SERVICE_UNAVAILABLE);
+
+        ResponseEntity<Void> response =
+                controller.reserver("Imperator-101");
+
+        assertEquals(
+                HttpStatus.SERVICE_UNAVAILABLE,
+                response.getStatusCode()
+        );
+
+        verify(service).reserver("Imperator-101");
+    }
+
+    @Test
     void reservationReturnsNotFoundWhenOfferDoesNotExist() {
         when(service.reserver("unknown-offer"))
-                .thenReturn(false);
+                .thenReturn(ReservationResult.NOT_FOUND);
 
         ResponseEntity<Void> response =
                 controller.reserver("unknown-offer");

@@ -16,6 +16,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
 import com.hotel.model.Offre;
+import com.hotel.model.ReservationResult;
 import com.hotel.service.HotelMetierService;
 
 class HotelControllerTest {
@@ -99,7 +100,7 @@ class HotelControllerTest {
     @Test
     void reservationReturnsOkWhenOfferExists() {
         when(service.reserver("offer-1"))
-                .thenReturn(true);
+                .thenReturn(ReservationResult.RESERVED);
 
         ResponseEntity<Void> response =
                 controller.reserver("offer-1");
@@ -110,9 +111,22 @@ class HotelControllerTest {
     }
 
     @Test
+    void reservationReturnsConflictWhenOfferIsAlreadyReserved() {
+        when(service.reserver("offer-1"))
+                .thenReturn(ReservationResult.ALREADY_RESERVED);
+
+        ResponseEntity<Void> response =
+                controller.reserver("offer-1");
+
+        assertEquals(HttpStatus.CONFLICT, response.getStatusCode());
+
+        verify(service).reserver("offer-1");
+    }
+
+    @Test
     void reservationReturnsNotFoundWhenOfferDoesNotExist() {
         when(service.reserver("unknown-offer"))
-                .thenReturn(false);
+                .thenReturn(ReservationResult.NOT_FOUND);
 
         ResponseEntity<Void> response =
                 controller.reserver("unknown-offer");

@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.agence.model.Offre;
+import com.agence.model.ReservationResult;
 import com.agence.service.AgenceMetierService;
 
 @RestController
@@ -62,10 +63,17 @@ public class AgenceController {
             return ResponseEntity.badRequest().build();
         }
 
-        if (service.reserver(idOffre)) {
-            return ResponseEntity.ok().build();
-        }
+        ReservationResult result = service.reserver(idOffre);
 
-        return ResponseEntity.notFound().build();
+        return switch (result) {
+            case RESERVED ->
+                    ResponseEntity.ok().build();
+            case ALREADY_RESERVED ->
+                    ResponseEntity.status(409).build();
+            case NOT_FOUND ->
+                    ResponseEntity.notFound().build();
+            case SERVICE_UNAVAILABLE ->
+                    ResponseEntity.status(503).build();
+        };
     }
 }

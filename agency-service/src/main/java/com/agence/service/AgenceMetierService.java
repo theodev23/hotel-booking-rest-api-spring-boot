@@ -7,10 +7,13 @@ import java.util.List;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.RestClientException;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
 import com.agence.model.Offre;
+import com.agence.model.ReservationResult;
 
 @Service
 public class AgenceMetierService {
@@ -88,32 +91,57 @@ public class AgenceMetierService {
         return prix;
     }
 
-    public boolean reserver(String idOffre) {
+    public ReservationResult reserver(String idOffre) {
+        ReservationResult imperatorResult =
+                reserverAuprèsHotel(hotelImperatorUrl, idOffre);
 
-        // Tentative réservation Hôtel 1
+        if (imperatorResult == ReservationResult.RESERVED
+                || imperatorResult == ReservationResult.ALREADY_RESERVED) {
+            return imperatorResult;
+        }
+
+        ReservationResult pullmanResult =
+                reserverAuprèsHotel(hotelPullmanUrl, idOffre);
+
+        if (pullmanResult == ReservationResult.RESERVED
+                || pullmanResult == ReservationResult.ALREADY_RESERVED) {
+            return pullmanResult;
+        }
+
+        if (imperatorResult == ReservationResult.SERVICE_UNAVAILABLE
+                || pullmanResult == ReservationResult.SERVICE_UNAVAILABLE) {
+            return ReservationResult.SERVICE_UNAVAILABLE;
+        }
+
+        return ReservationResult.NOT_FOUND;
+    }
+
+    private ReservationResult reserverAuprèsHotel(
+            String hotelUrl,
+            String idOffre) {
+
         try {
             ResponseEntity<Void> response = restTemplate.postForEntity(
-                    hotelImperatorUrl + "/reservation?idOffre={id}",
+                    hotelUrl + "/reservation?idOffre={id}",
                     null,
                     Void.class,
                     idOffre
             );
+
             if (response.getStatusCode().is2xxSuccessful()) {
-                return true;
+                return ReservationResult.RESERVED;
             }
-        } catch (Exception ignored) {}
 
-        // Tentative réservation Hôtel 2
-        try {
-            ResponseEntity<Void> response = restTemplate.postForEntity(
-                    hotelPullmanUrl + "/reservation?idOffre={id}",
-                    null,
-                    Void.class,
-                    idOffre
-            );
-            return response.getStatusCode().is2xxSuccessful();
-        } catch (Exception e) {
-            return false;
+            return ReservationResult.SERVICE_UNAVAILABLE;
+
+        } catch (HttpClientErrorException.Conflict e) {
+            return ReservationResult.ALREADY_RESERVED;
+
+        } catch (HttpClientErrorException.NotFound e) {
+            return ReservationResult.NOT_FOUND;
+
+        } catch (RestClientException e) {
+            return ReservationResult.SERVICE_UNAVAILABLE;
         }
     }
 }
