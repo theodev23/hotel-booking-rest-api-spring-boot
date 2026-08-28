@@ -6,6 +6,7 @@ import java.util.Arrays;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
@@ -91,26 +92,26 @@ public class AgenceMetierService {
 
         // Tentative réservation Hôtel 1
         try {
-            Boolean ok = restTemplate.postForObject(
+            ResponseEntity<Void> response = restTemplate.postForEntity(
                     hotelImperatorUrl + "/reservation?idOffre={id}",
                     null,
-                    Boolean.class,
+                    Void.class,
                     idOffre
             );
-            if (Boolean.TRUE.equals(ok)) {
+            if (response.getStatusCode().is2xxSuccessful()) {
                 return true;
             }
         } catch (Exception ignored) {}
 
         // Tentative réservation Hôtel 2
         try {
-            Boolean ok = restTemplate.postForObject(
+            ResponseEntity<Void> response = restTemplate.postForEntity(
                     hotelPullmanUrl + "/reservation?idOffre={id}",
                     null,
-                    Boolean.class,
+                    Void.class,
                     idOffre
             );
-            return Boolean.TRUE.equals(ok);
+            return response.getStatusCode().is2xxSuccessful();
         } catch (Exception e) {
             return false;
         }
