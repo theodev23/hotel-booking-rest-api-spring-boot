@@ -13,7 +13,19 @@ import com.hotel.model.ReservationResult;
 class HotelMetierServiceTest {
 
     private final HotelMetierService service =
-            new HotelMetierService();
+            new HotelMetierService("Montpellier");
+
+    @Test
+    void differentCityReturnsNoOffers() {
+        var offers = service.consulter(
+                "Paris",
+                LocalDate.of(2030, 1, 2),
+                LocalDate.of(2030, 1, 5),
+                2
+        );
+
+        assertTrue(offers.isEmpty());
+    }
 
     @Test
     void availableOffersAreReturnedBeforeReservation() {

@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import com.hotel.model.Offre;
@@ -20,11 +21,24 @@ public class HotelMetierService {
     private final Set<String> reservedOfferIds =
             ConcurrentHashMap.newKeySet();
 
+    private final String city;
+
+    public HotelMetierService(
+            @Value("${hotel.city}") String city) {
+
+        this.city = city;
+    }
+
     public List<Offre> consulter(
             String ville,
             LocalDate dateArrivee,
             LocalDate dateDepart,
             int nbPersonnes) {
+
+        if (ville == null
+                || !city.equalsIgnoreCase(ville.trim())) {
+            return List.of();
+        }
 
         List<Offre> offres = new ArrayList<>();
 
