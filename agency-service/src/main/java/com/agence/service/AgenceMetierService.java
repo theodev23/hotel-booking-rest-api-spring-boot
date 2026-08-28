@@ -5,6 +5,8 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.client.HttpClientErrorException;
@@ -17,6 +19,9 @@ import com.agence.model.ReservationResult;
 
 @Service
 public class AgenceMetierService {
+
+    private static final Logger LOGGER =
+            LoggerFactory.getLogger(AgenceMetierService.class);
 
     private final RestTemplate restTemplate;
     private final String hotelImperatorUrl;
@@ -50,8 +55,11 @@ public class AgenceMetierService {
             if (h1 != null) {
                 toutesLesOffres.addAll(Arrays.asList(h1));
             }
-        } catch (Exception e) {
-            System.out.println("Hôtel 1 indisponible");
+        } catch (RestClientException e) {
+            LOGGER.warn(
+                    "Hotel Imperator unavailable during offer consultation: {}",
+                    e.getMessage()
+            );
         }
 
         // Appel Hôtel 2
@@ -64,8 +72,11 @@ public class AgenceMetierService {
             if (h2 != null) {
                 toutesLesOffres.addAll(Arrays.asList(h2));
             }
-        } catch (Exception e) {
-            System.out.println("Hôtel 2 indisponible");
+        } catch (RestClientException e) {
+            LOGGER.warn(
+                    "Hotel Pullman unavailable during offer consultation: {}",
+                    e.getMessage()
+            );
         }
 
         //filtrage agence

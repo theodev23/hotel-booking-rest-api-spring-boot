@@ -10,8 +10,6 @@ public class Offre {
     private LocalDate dateFin;
     private int nbLits;
     private String hotel;
-    private String image;
-
     public Offre() {}
 
     public String getIdOffre() { return idOffre; }
@@ -31,7 +29,4 @@ public class Offre {
 
     public String getHotel() { return hotel; }
     public void setHotel(String hotel) { this.hotel = hotel; }
-
-    public String getImage() { return image; }
-    public void setImage(String image) { this.image = image; }
 }

@@ -49,8 +49,6 @@ public class HotelMetierService {
         o1.setNbLits(2);
         o1.setDateDebut(LocalDate.of(2030, 1, 1));
         o1.setDateFin(LocalDate.of(2030, 1, 10));
-        o1.setImage("BASE64_IMAGE_IMPERATOR");
-
         Offre o2 = new Offre();
         o2.setIdOffre("Imperator-102");
         o2.setHotel("Hôtel de l'Imperator");
@@ -58,8 +56,6 @@ public class HotelMetierService {
         o2.setNbLits(3);
         o2.setDateDebut(LocalDate.of(2030, 1, 1));
         o2.setDateFin(LocalDate.of(2030, 1, 10));
-        o2.setImage("BASE64_IMAGE_IMPERATOR");
-
         if (isAvailable(o1, dateArrivee, dateDepart, nbPersonnes)) {
             offres.add(o1);
         }
