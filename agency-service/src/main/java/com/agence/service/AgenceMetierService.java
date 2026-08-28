@@ -1,5 +1,7 @@
 package com.agence.service;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -19,6 +21,9 @@ import com.agence.model.ReservationResult;
 
 @Service
 public class AgenceMetierService {
+
+    private static final BigDecimal PARTNER_RATE =
+            new BigDecimal("0.90");
 
     private static final Logger LOGGER =
             LoggerFactory.getLogger(AgenceMetierService.class);
@@ -95,10 +100,16 @@ public class AgenceMetierService {
         return offresFiltrees;
     }
 
-    private double appliquerTarif(String idAgence, double prix) {
+    private BigDecimal appliquerTarif(
+            String idAgence,
+            BigDecimal prix) {
+
         if ("AG001".equals(idAgence)) {
-            return prix * 0.9; // remise de 10 %
+            return prix
+                    .multiply(PARTNER_RATE)
+                    .setScale(2, RoundingMode.HALF_UP);
         }
+
         return prix;
     }
 

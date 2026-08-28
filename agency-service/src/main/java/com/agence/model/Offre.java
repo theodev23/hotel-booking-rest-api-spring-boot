@@ -1,11 +1,13 @@
 package com.agence.model;
 
+import java.math.BigDecimal;
+
 import java.time.LocalDate;
 
 public class Offre {
 
     private String idOffre;
-    private double prix;
+    private BigDecimal prix;
     private LocalDate dateDebut;
     private LocalDate dateFin;
     private int nbLits;
@@ -15,8 +17,8 @@ public class Offre {
     public String getIdOffre() { return idOffre; }
     public void setIdOffre(String idOffre) { this.idOffre = idOffre; }
 
-    public double getPrix() { return prix; }
-    public void setPrix(double prix) { this.prix = prix; }
+    public BigDecimal getPrix() { return prix; }
+    public void setPrix(BigDecimal prix) { this.prix = prix; }
 
     public LocalDate getDateDebut() { return dateDebut; }
     public void setDateDebut(LocalDate dateDebut) { this.dateDebut = dateDebut; }

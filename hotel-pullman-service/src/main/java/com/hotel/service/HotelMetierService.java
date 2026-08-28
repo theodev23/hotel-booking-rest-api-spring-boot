@@ -1,5 +1,6 @@
 package com.hotel.service;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -45,14 +46,14 @@ public class HotelMetierService {
         Offre o1 = new Offre();
         o1.setIdOffre("Pullman-201");
         o1.setHotel("Hôtel Pullman");
-        o1.setPrix(90);
+        o1.setPrix(new BigDecimal("90.00"));
         o1.setNbLits(2);
         o1.setDateDebut(LocalDate.of(2030, 1, 1));
         o1.setDateFin(LocalDate.of(2030, 1, 10));
         Offre o2 = new Offre();
         o2.setIdOffre("Pullman-202");
         o2.setHotel("Hôtel Pullman");
-        o2.setPrix(110);
+        o2.setPrix(new BigDecimal("110.00"));
         o2.setNbLits(4);
         o2.setDateDebut(LocalDate.of(2030, 1, 1));
         o2.setDateFin(LocalDate.of(2030, 1, 10));
