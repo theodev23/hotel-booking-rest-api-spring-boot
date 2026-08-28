@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
@@ -14,13 +15,18 @@ import com.agence.model.Offre;
 public class AgenceMetierService {
 
     private final RestTemplate restTemplate;
+    private final String hotelImperatorUrl;
+    private final String hotelPullmanUrl;
 
-    public AgenceMetierService(RestTemplate restTemplate) {
+    public AgenceMetierService(
+            RestTemplate restTemplate,
+            @Value("${hotels.imperator.base-url}") String hotelImperatorUrl,
+            @Value("${hotels.pullman.base-url}") String hotelPullmanUrl) {
+
         this.restTemplate = restTemplate;
+        this.hotelImperatorUrl = hotelImperatorUrl;
+        this.hotelPullmanUrl = hotelPullmanUrl;
     }
-
-    private static final String HOTEL1_URL = "http://localhost:8081/hotel";
-    private static final String HOTEL2_URL = "http://localhost:8082/hotel";
 
     public List<Offre> consulter(String ville,
                                  LocalDate dateArrivee,
@@ -33,7 +39,7 @@ public class AgenceMetierService {
         // Appel Hôtel 1
         try {
             Offre[] h1 = restTemplate.getForObject(
-                    HOTEL1_URL + "/consultation?ville={v}&dateArrivee={da}&dateDepart={dd}&nbPersonnes={nb}",
+                    hotelImperatorUrl + "/consultation?ville={v}&dateArrivee={da}&dateDepart={dd}&nbPersonnes={nb}",
                     Offre[].class,
                     ville, dateArrivee, dateDepart, nbPersonnes
             );
@@ -47,7 +53,7 @@ public class AgenceMetierService {
         // Appel Hôtel 2
         try {
             Offre[] h2 = restTemplate.getForObject(
-                    HOTEL2_URL + "/consultation?ville={v}&dateArrivee={da}&dateDepart={dd}&nbPersonnes={nb}",
+                    hotelPullmanUrl + "/consultation?ville={v}&dateArrivee={da}&dateDepart={dd}&nbPersonnes={nb}",
                     Offre[].class,
                     ville, dateArrivee, dateDepart, nbPersonnes
             );
@@ -86,7 +92,7 @@ public class AgenceMetierService {
         // Tentative réservation Hôtel 1
         try {
             Boolean ok = restTemplate.postForObject(
-                    HOTEL1_URL + "/reservation?idOffre={id}",
+                    hotelImperatorUrl + "/reservation?idOffre={id}",
                     null,
                     Boolean.class,
                     idOffre
@@ -99,7 +105,7 @@ public class AgenceMetierService {
         // Tentative réservation Hôtel 2
         try {
             Boolean ok = restTemplate.postForObject(
-                    HOTEL2_URL + "/reservation?idOffre={id}",
+                    hotelPullmanUrl + "/reservation?idOffre={id}",
                     null,
                     Boolean.class,
                     idOffre
